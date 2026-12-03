@@ -9,10 +9,12 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/auth"
+	"app/handlers/blog"
 	"app/handlers/dashboard"
 	"app/handlers/locale"
 	"app/handlers/posts"
 	"app/handlers/profile"
+	"app/handlers/seo"
 	"app/handlers/users"
 	"app/handlers/welcome"
 	"app/models"
@@ -20,6 +22,9 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show)
+	route.Get("/blog/{slug}", blog.Show).Name("blog.show")
+	route.Get("/sitemap.xml", seo.Sitemap).Name("seo.sitemap")
+	route.Get("/robots.txt", seo.Robots).Name("seo.robots")
 	route.Post("/locale", locale.Update).Name("locale.update")
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
