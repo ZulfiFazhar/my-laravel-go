@@ -9,11 +9,13 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useTranslations } from '@/hooks/use-translations';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
+import { PublicLayout } from '@/layouts/PublicLayout';
 import type { SharedProps } from '@/types';
 
 export default function ProfileEdit() {
     const { auth } = usePage<SharedProps>().props;
     const { t } = useTranslations();
+    const canAccessDashboard = auth.user?.role === 'admin' || auth.user?.role === 'editor';
 
     const { data, setData, patch, processing, errors, reset } = useForm({
         name: auth.user?.name ?? '',
@@ -31,8 +33,8 @@ export default function ProfileEdit() {
         });
     }
 
-    return (
-        <DashboardLayout title={t.profile.title}>
+    const content = (
+        <>
             <SeoHead title={t.profile.title} path="/profile" />
             <div className="mx-auto max-w-2xl space-y-6">
                 <div>
@@ -137,6 +139,16 @@ export default function ProfileEdit() {
                     </form>
                 </Card>
             </div>
-        </DashboardLayout>
+        </>
+    );
+
+    if (canAccessDashboard) {
+        return <DashboardLayout title={t.profile.title}>{content}</DashboardLayout>;
+    }
+
+    return (
+        <PublicLayout>
+            <div className="px-4 py-10 sm:px-6">{content}</div>
+        </PublicLayout>
     );
 }
