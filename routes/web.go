@@ -23,6 +23,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/login", auth.Login)
 		route.Get("/register", auth.ShowRegister).Name("register")
 		route.Post("/register", auth.Register)
+		route.Get("/forgot-password", auth.ShowForgotPassword).Name("password.request")
+		route.Post("/forgot-password", auth.SendResetCode).Name("password.email")
+		route.Get("/reset-password", auth.ShowResetPassword).Name("password.reset.form")
+		route.Post("/reset-password", auth.ResetPassword).Name("password.update")
 	})
 
 	route.Middleware(laravelauth.Authenticate{}).Group(func(route *routing.Router) {
