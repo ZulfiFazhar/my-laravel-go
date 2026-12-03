@@ -19,6 +19,8 @@ import (
 	"app/models"
 )
 
+var slugPattern = rule.Regex(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
+
 type StoreForm struct {
 	Title           string  `json:"title"`
 	Slug            string  `json:"slug" transform:"lowercase"`
@@ -32,7 +34,7 @@ type StoreForm struct {
 func (f *StoreForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Title, rule.Required, rule.Max(255)),
-		rule.Field(&f.Slug, rule.Max(255), model.Unique[models.Post]()),
+		rule.Field(&f.Slug, rule.Bail, rule.Max(255), slugPattern, model.Unique[models.Post]()),
 		rule.Field(&f.Excerpt, rule.Max(500)),
 		rule.Field(&f.Content, rule.Required),
 		rule.Field(&f.Status, rule.In(models.PostStatusDraft, models.PostStatusPublished)),
@@ -56,7 +58,7 @@ type UpdateForm struct {
 func (f *UpdateForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Title, rule.Required, rule.Max(255)),
-		rule.Field(&f.Slug, rule.Max(255), model.Unique[models.Post]().Ignore(f.post)),
+		rule.Field(&f.Slug, rule.Bail, rule.Max(255), slugPattern, model.Unique[models.Post]().Ignore(f.post)),
 		rule.Field(&f.Excerpt, rule.Max(500)),
 		rule.Field(&f.Content, rule.Required),
 		rule.Field(&f.Status, rule.In(models.PostStatusDraft, models.PostStatusPublished)),
@@ -96,8 +98,8 @@ func Store(r *web.Request) *web.Response {
 	user := r.User[models.User]()
 	status := normalizeStatus(form.Status)
 
-	slug := slugify(form.Slug)
-	if form.Slug == "" {
+	slug := form.Slug
+	if slug == "" {
 		slug, err = uniqueSlug(r, form.Title, 0)
 		if err != nil {
 			return web.Fail(err)
@@ -162,8 +164,8 @@ func Update(r *web.Request) *web.Response {
 
 	status := normalizeStatus(form.Status)
 
-	slug := slugify(form.Slug)
-	if form.Slug == "" {
+	slug := form.Slug
+	if slug == "" {
 		slug, err = uniqueSlug(r, form.Title, post.ID)
 		if err != nil {
 			return web.Fail(err)

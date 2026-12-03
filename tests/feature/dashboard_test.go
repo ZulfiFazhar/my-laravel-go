@@ -194,6 +194,35 @@ func TestDashboardPostsCRUD(t *testing.T) {
 			"content": {"Body"},
 			"status":  {models.PostStatusDraft},
 		}).AssertRedirect("/dashboard/posts/create").AssertInvalid("slug")
+
+		client.ActingAs(&editor).From("/dashboard/posts/create").Post("/dashboard/posts", url.Values{
+			"title":   {"Invalid Slug Post"},
+			"slug":    {"Hello World!"},
+			"content": {"Body"},
+			"status":  {models.PostStatusDraft},
+		}).AssertRedirect("/dashboard/posts/create").AssertInvalid("slug")
+
+		client.ActingAs(&editor).From("/dashboard/posts/create").Post("/dashboard/posts", url.Values{
+			"title":   {"Dashes Only Slug"},
+			"slug":    {"---"},
+			"content": {"Body"},
+			"status":  {models.PostStatusDraft},
+		}).AssertRedirect("/dashboard/posts/create").AssertInvalid("slug")
+
+		client.ActingAs(&editor).From("/dashboard/posts/create").Post("/dashboard/posts", url.Values{
+			"title":   {"Whitespace Slug Post"},
+			"slug":    {"   "},
+			"content": {"Body"},
+			"status":  {models.PostStatusDraft},
+		}).AssertRedirect("/dashboard/posts").AssertValid()
+
+		wsExists, err := model.Query[models.Post]().WhereEq("slug", "whitespace-slug-post").Exists(client.Context())
+		if err != nil {
+			t.Fatalf("check whitespace slug post: %v", err)
+		}
+		if !wsExists {
+			t.Fatal("expected whitespace-only slug to auto-generate slug from title")
+		}
 	})
 }
 
