@@ -26,6 +26,11 @@ var translations = map[string]map[string]string{
 		"mail.reset_code_intro":    "Use the following 6-digit verification code to reset your password:",
 		"mail.reset_code_expiry":   "This code will expire in 15 minutes.",
 		"mail.reset_code_ignore":   "If you did not request a password reset, you can safely ignore this email.",
+		"posts.created":            "Post created.",
+		"posts.updated":            "Post updated.",
+		"posts.deleted":            "Post deleted.",
+		"users.updated":            "User role updated.",
+		"users.cannot_demote_self": "You cannot demote your own role.",
 	},
 	"id": {
 		"locale.updated":           "Bahasa berhasil diperbarui.",
@@ -40,6 +45,11 @@ var translations = map[string]map[string]string{
 		"mail.reset_code_intro":    "Gunakan kode verifikasi 6 digit berikut untuk mereset kata sandi Anda:",
 		"mail.reset_code_expiry":   "Kode ini berlaku selama 15 menit.",
 		"mail.reset_code_ignore":   "Jika Anda tidak meminta reset kata sandi, abaikan email ini.",
+		"posts.created":            "Artikel berhasil dibuat.",
+		"posts.updated":            "Artikel berhasil diperbarui.",
+		"posts.deleted":            "Artikel berhasil dihapus.",
+		"users.updated":            "Peran pengguna berhasil diperbarui.",
+		"users.cannot_demote_self": "Anda tidak dapat menurunkan peran Anda sendiri.",
 	},
 }
 

@@ -9,9 +9,13 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/auth"
+	"app/handlers/dashboard"
 	"app/handlers/locale"
+	"app/handlers/posts"
 	"app/handlers/profile"
+	"app/handlers/users"
 	"app/handlers/welcome"
+	"app/models"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -33,9 +37,38 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/logout", auth.Logout).Name("logout")
 		route.Get("/profile", profile.Edit).Name("profile.edit")
 		route.Patch("/profile", profile.Update).Name("profile.update")
+
+		route.Prefix("/dashboard").Middleware(web.MiddlewareFunc(requireDashboardAccess)).Group(func(route *routing.Router) {
+			route.Get("/", dashboard.Show).Name("dashboard")
+			route.Get("/posts", posts.Index).Name("dashboard.posts.index")
+			route.Get("/posts/create", posts.Create).Name("dashboard.posts.create")
+			route.Post("/posts", posts.Store).Name("dashboard.posts.store")
+			route.Get("/posts/{id}/edit", posts.Edit).Name("dashboard.posts.edit")
+			route.Patch("/posts/{id}", posts.Update).Name("dashboard.posts.update")
+			route.Delete("/posts/{id}", posts.Destroy).Name("dashboard.posts.destroy")
+
+			route.Middleware(web.MiddlewareFunc(requireManageUsers)).Group(func(route *routing.Router) {
+				route.Get("/users", users.Index).Name("dashboard.users.index")
+				route.Patch("/users/{id}", users.Update).Name("dashboard.users.update")
+			})
+		})
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	})
+}
+
+func requireDashboardAccess(r *web.Request, next web.Next) *web.Response {
+	if err := laravelauth.Authorize(r, models.AccessDashboard()); err != nil {
+		return web.Fail(err)
+	}
+	return next(r)
+}
+
+func requireManageUsers(r *web.Request, next web.Next) *web.Response {
+	if err := laravelauth.Authorize(r, models.ManageUsers()); err != nil {
+		return web.Fail(err)
+	}
+	return next(r)
 }
