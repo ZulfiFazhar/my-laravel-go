@@ -13,6 +13,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	"app/i18n"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -54,8 +55,23 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
+	var userSummary any
+	if user := models.CurrentUser(r); user != nil {
+		userSummary = models.UserSummary{
+			ID:    user.ID,
+			Name:  user.Name,
+			Email: user.Email,
+			Role:  user.Role,
+		}
+	}
+
 	return inertia.Props{
 		"name":   config.From(r).App.Name,
+		"appUrl": config.From(r).App.URL,
 		"status": r.Session().Get("status"),
+		"locale": i18n.FromRequest(r),
+		"auth": map[string]any{
+			"user": userSummary,
+		},
 	}, nil
 }
