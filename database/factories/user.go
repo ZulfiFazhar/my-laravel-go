@@ -12,9 +12,18 @@ var User = factory.New(func(fake *factory.Faker) models.User {
 		Email:           fake.Unique().Email(),
 		EmailVerifiedAt: new(fake.Now()),
 		Password:        fake.Password(),
+		Role:            models.RoleUser,
 	}
 })
 
 func Unverified(_ *factory.Faker, user *models.User) {
 	user.EmailVerifiedAt = nil
+}
+
+func Admin(_ *factory.Faker, user *models.User) {
+	user.Role = models.RoleAdmin
+}
+
+func Editor(_ *factory.Faker, user *models.User) {
+	user.Role = models.RoleEditor
 }
