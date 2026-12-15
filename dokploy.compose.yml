@@ -1,0 +1,107 @@
+# Dokploy deployment: Compose type, built from this repository's Dockerfile.
+# Set these in the service's Environment tab:
+#   APP_KEY (required)   generate with: laravel key:generate --show
+#   APP_URL (required)   e.g. https://example.com
+#   DB_PASSWORD (required)
+# Then add a domain in the Domains tab pointing to service "app" on port 8000.
+
+x-app: &app
+  image: laravel-go:latest
+  restart: unless-stopped
+  networks:
+    - backend
+  environment:
+    APP_NAME: ${APP_NAME:-Laravel Go}
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?APP_KEY is required}
+    APP_URL: ${APP_URL:?APP_URL is required}
+    SERVER_HOST: 0.0.0.0
+    SERVER_PORT: "8000"
+    LOG_CHANNEL: stderr
+    DATABASE_URL: postgres://${DB_USER:-laravel}:${DB_PASSWORD:?DB_PASSWORD is required}@postgres:5432/${DB_NAME:-laravel}
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    MAIL_MAILER: ${MAIL_MAILER:-log}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+    MAIL_FROM_NAME: ${APP_NAME:-Laravel Go}
+    RESEND_API_KEY: ${RESEND_API_KEY:-}
+  volumes:
+    - app_storage:/app/storage
+
+services:
+  app:
+    <<: *app
+    build: .
+    container_name: laravel-go
+    command: sh -c "./app migrate --force && exec ./app"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend
+      - dokploy-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  queue:
+    <<: *app
+    container_name: laravel-go-queue
+    command: ./app queue:work
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  scheduler:
+    <<: *app
+    container_name: laravel-go-scheduler
+    command: ./app schedule:work
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: laravel-go-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-laravel}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ${DB_NAME:-laravel}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+volumes:
+  app_storage:
+  postgres_data:
+
+networks:
+  backend:
+  dokploy-network:
+    external: true
