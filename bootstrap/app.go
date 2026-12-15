@@ -9,17 +9,17 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
-	"app/commands"
-	"app/database/migrations"
-	"app/database/schema"
-	"app/database/seeders"
-	"app/i18n"
-	"app/jobs"
-	"app/listeners"
-	"app/models"
-	"app/resources"
-	"app/routes"
-	"app/services"
+	"laravel-go/database/migrations"
+	"laravel-go/database/schema"
+	"laravel-go/database/seeders"
+	"laravel-go/internal/commands"
+	"laravel-go/internal/i18n"
+	"laravel-go/internal/jobs"
+	"laravel-go/internal/listeners"
+	"laravel-go/internal/models"
+	"laravel-go/internal/services"
+	"laravel-go/resources"
+	"laravel-go/routes"
 )
 
 func Options() laravel.Options {

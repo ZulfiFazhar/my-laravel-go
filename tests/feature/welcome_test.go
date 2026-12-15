@@ -5,8 +5,8 @@ import (
 
 	laravel "go.laravel.com"
 
-	"app/database/factories"
-	"app/tests"
+	"laravel-go/database/factories"
+	"laravel-go/tests"
 )
 
 func TestTheWelcomePageRenders(t *testing.T) {

@@ -8,16 +8,16 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
-	"app/handlers/auth"
-	"app/handlers/blog"
-	"app/handlers/dashboard"
-	"app/handlers/locale"
-	"app/handlers/posts"
-	"app/handlers/profile"
-	"app/handlers/seo"
-	"app/handlers/users"
-	"app/handlers/welcome"
-	"app/models"
+	"laravel-go/internal/handlers/auth"
+	"laravel-go/internal/handlers/blog"
+	"laravel-go/internal/handlers/dashboard"
+	"laravel-go/internal/handlers/locale"
+	"laravel-go/internal/handlers/posts"
+	"laravel-go/internal/handlers/profile"
+	"laravel-go/internal/handlers/seo"
+	"laravel-go/internal/handlers/users"
+	"laravel-go/internal/handlers/welcome"
+	"laravel-go/internal/models"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {

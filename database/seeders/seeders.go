@@ -5,8 +5,8 @@ import (
 
 	laravel "go.laravel.com"
 
-	"app/database/factories"
-	"app/models"
+	"laravel-go/database/factories"
+	"laravel-go/internal/models"
 )
 
 var All = []laravel.Seeder{

@@ -3,7 +3,7 @@ package locale
 import (
 	"go.laravel.com/web"
 
-	"app/i18n"
+	"laravel-go/internal/i18n"
 )
 
 type updateInput struct {

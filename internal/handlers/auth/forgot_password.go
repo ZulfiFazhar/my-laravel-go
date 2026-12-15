@@ -21,9 +21,9 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/i18n"
-	appmail "app/mail"
-	"app/models"
+	"laravel-go/internal/i18n"
+	appmail "laravel-go/internal/mail"
+	"laravel-go/internal/models"
 )
 
 const passwordResetCodeTTL = 15 * time.Minute

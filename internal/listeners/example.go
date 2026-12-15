@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"app/events"
+	"laravel-go/internal/events"
 )
 
 func HandleExample(ctx context.Context, e events.ExampleEvent) error {

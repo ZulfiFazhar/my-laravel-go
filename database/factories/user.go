@@ -3,7 +3,7 @@ package factories
 import (
 	"go.laravel.com/factory"
 
-	"app/models"
+	"laravel-go/internal/models"
 )
 
 var User = factory.New(func(fake *factory.Faker) models.User {

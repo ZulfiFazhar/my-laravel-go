@@ -6,7 +6,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
-	"app/models"
+	"laravel-go/internal/models"
 )
 
 func Show(r *web.Request) *web.Response {

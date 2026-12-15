@@ -10,8 +10,8 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/i18n"
-	"app/models"
+	"laravel-go/internal/i18n"
+	"laravel-go/internal/models"
 )
 
 type UpdateProfileForm struct {

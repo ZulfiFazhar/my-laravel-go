@@ -12,10 +12,10 @@ import (
 	"go.laravel.com/mailtest"
 	"go.laravel.com/model"
 
-	"app/database/factories"
-	appmail "app/mail"
-	"app/models"
-	"app/tests"
+	"laravel-go/database/factories"
+	appmail "laravel-go/internal/mail"
+	"laravel-go/internal/models"
+	"laravel-go/tests"
 )
 
 func TestPasswordResetPagesRenderForGuestsAndRedirectAuthenticated(t *testing.T) {

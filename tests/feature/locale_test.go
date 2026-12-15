@@ -3,9 +3,9 @@ package feature_test
 import (
 	"testing"
 
-	"app/database/factories"
-	"app/models"
-	"app/tests"
+	"laravel-go/database/factories"
+	"laravel-go/internal/models"
+	"laravel-go/tests"
 )
 
 func TestLocaleSwitching(t *testing.T) {

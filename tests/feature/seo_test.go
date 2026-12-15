@@ -6,8 +6,8 @@ import (
 
 	"go.laravel.com/config"
 
-	"app/database/factories"
-	"app/tests"
+	"laravel-go/database/factories"
+	"laravel-go/tests"
 )
 
 func TestSEOBlogPostPage(t *testing.T) {

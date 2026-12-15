@@ -6,7 +6,7 @@ import (
 
 	laravelmail "go.laravel.com/mail"
 
-	"app/i18n"
+	"laravel-go/internal/i18n"
 )
 
 type PasswordResetCode struct {

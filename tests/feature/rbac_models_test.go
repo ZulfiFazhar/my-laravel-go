@@ -6,10 +6,10 @@ import (
 
 	"go.laravel.com/model"
 
-	"app/database/factories"
-	"app/database/seeders"
-	"app/models"
-	"app/tests"
+	"laravel-go/database/factories"
+	"laravel-go/database/seeders"
+	"laravel-go/internal/models"
+	"laravel-go/tests"
 )
 
 func TestRBACPolicies(t *testing.T) {

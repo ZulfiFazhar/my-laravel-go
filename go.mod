@@ -1,4 +1,4 @@
-module app
+module laravel-go
 
 go 1.27
 

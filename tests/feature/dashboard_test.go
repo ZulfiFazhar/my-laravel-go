@@ -7,9 +7,9 @@ import (
 
 	"go.laravel.com/model"
 
-	"app/database/factories"
-	"app/models"
-	"app/tests"
+	"laravel-go/database/factories"
+	"laravel-go/internal/models"
+	"laravel-go/tests"
 )
 
 func TestDashboardAccessControl(t *testing.T) {
