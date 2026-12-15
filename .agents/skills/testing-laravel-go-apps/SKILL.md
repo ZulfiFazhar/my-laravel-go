@@ -41,10 +41,10 @@ import (
 	"go.laravel.com/mailtest"
 	"go.laravel.com/queuetest"
 
-	"app/database/factories"
-	"app/jobs"
-	"app/mails"
-	"app/tests"
+	"laravel-go/database/factories"
+	"laravel-go/internal/jobs"
+	"laravel-go/internal/mails"
+	"laravel-go/tests"
 )
 
 func TestUsersCanCreateAPost(t *testing.T) {

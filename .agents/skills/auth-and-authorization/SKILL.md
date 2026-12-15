@@ -18,7 +18,7 @@ Consult the installed framework docs (locate via `.agents/skills/writing-laravel
 ## Authorization & Policies
 
 - Authentication is not authorization, and validation is not authorization—always check permissions explicitly on protected actions. Prefer `404` over `403` when cross-tenant isolation should not reveal whether a record exists.
-- Define policies as functions returning `auth.Ability[models.User]` right below the model in `models/<model>.go` (or in `policies/<model>.go` if the project already uses a `policies/` package).
+- Define policies as functions returning `auth.Ability[models.User]` right below the model in `models/<model>.go` (or in `policies/<model>.go` if the project already uses a `internal/policies/` package).
 - Return `auth.Allow(condition)` for boolean checks or `auth.Deny("...")` when you need a custom denial message.
 - Check abilities in handlers with `if err := auth.Authorize(r, ...); err != nil { return web.Fail(err) }`, or authorize directly on a form struct via its `Authorize` method.
 

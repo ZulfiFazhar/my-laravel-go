@@ -29,7 +29,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/models"
+	"laravel-go/internal/models"
 )
 
 type StorePost struct {

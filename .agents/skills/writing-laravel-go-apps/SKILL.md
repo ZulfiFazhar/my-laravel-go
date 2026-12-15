@@ -42,7 +42,7 @@ Write idiomatic Go guided by Laravel's emphasis on clarity and developer ergonom
 - Use single blank lines like paragraphs to separate logical phases (setup, guards, main work, final return), keeping tightly related lines together and avoiding blank lines immediately inside blocks.
 - Use comments sparingly—almost never. Let clear names and small functions explain the code; never write comments that narrate what a block does. When a rare `//` implementation comment is genuinely warranted for a non-obvious *why* (such as an external API quirk or subtle invariant), prefer a concise single line ending with `...`.
 - Be disciplined about creating new folders and files—split a file or package when it holds distinct responsibilities, not when it crosses a line count, and remember Go doesn't require one type per file:
-  - Keep a model's authorization abilities and model-specific enums right in the model's file (e.g., `models/post.go`) unless the project already uses a separate `policies/` package, and keep factories in `database/factories/`.
+  - Keep a model's authorization abilities and model-specific enums right in the model's file (e.g., `models/post.go`) unless the project already uses a separate `internal/policies/` package, and keep factories in `database/factories/`.
   - Group related events by domain in a single file; if an app only has a handful of events or listeners, keeping them in one `events` or `listeners` file is completely fine. Split into domain files only when a file actually grows large.
   - Stick to the skeleton's directory structure and organize neatly by domain; don't create unsolicited documentation files.
 
@@ -51,24 +51,24 @@ Write idiomatic Go guided by Laravel's emphasis on clarity and developer ergonom
 | Thing | Location |
 | --- | --- |
 | Routes & rate limiters | `routes/` (`web.go`, `api.go`, `channels.go`), or `bootstrap/app.go` for global rate limiters |
-| Resource handlers | `handlers/` (one package per resource) |
+| Resource handlers | `internal/handlers/` (one package per resource) |
 | Reusable HTTP middleware | `middleware/` (alias the import if a file also imports `go.laravel.com/middleware`) |
 | Custom validation rules | Inline with `rule.Func` or in the handler package if used once; `rules/` if reused |
-| Models, policies & factories | `models/` (keep model-specific enums and policies in the model file, or `policies/` if used); `database/factories/` for factories |
-| Reusable domain actions | `actions/` (group related actions by domain file, e.g., `actions/posts.go`, `actions/billing.go`) |
-| Queued jobs & job middleware | `jobs/` |
+| Models, policies & factories | `internal/models/` (keep model-specific enums and policies in the model file, or `internal/policies/` if used); `database/factories/` for factories |
+| Reusable domain actions | `internal/actions/` (group related actions by domain file, e.g., `internal/actions/posts.go`, `internal/actions/billing.go`) |
+| Queued jobs & job middleware | `internal/jobs/` |
 | Workflows | `workflows/` |
 | Mailables | `mails/` |
 | Notifications | `notifications/` |
-| Events & listeners | `events/` and `listeners/` |
+| Events & listeners | `internal/events/` and `internal/listeners/` |
 | Feature flags | `features/` |
-| Console commands & schedule | `commands/` (`commands/schedule.go` for the schedule) |
-| Application service wiring | `services/services.go` |
+| Console commands & schedule | `internal/commands/` (`internal/commands/schedule.go` for the schedule) |
+| Application service wiring | `internal/services/services.go` |
 | Shared value objects, enums, custom errors & custom drivers | `support/` (organized by domain when needed, e.g., `support/billing/`) |
 
 ## 3. Resource-Oriented, Lean Handlers
 
-Organize `handlers/` by resource package, keeping each package focused on standard CRUD actions (whether routes are registered individually or in groups):
+Organize `internal/handlers/` by resource package, keeping each package focused on standard CRUD actions (whether routes are registered individually or in groups):
 
 - `Index` — list resources
 - `Create` — show creation form
@@ -80,14 +80,14 @@ Organize `handlers/` by resource package, keeping each package focused on standa
 
 ### Extract Sub-Resources Instead of Custom Verbs
 
-When an operation doesn't fit those seven actions, introduce a new resource package under `handlers/` instead of adding custom verbs like `Publish`, `Archive`, or `Resend` to an existing handler package. Follow Go's package naming convention: keep names all-lowercase with no underscores or mixed case, and prefer a shorter domain noun when it is unambiguous across the app (for example, `handlers/exports` when there is only one kind of export):
+When an operation doesn't fit those seven actions, introduce a new resource package under `internal/handlers/` instead of adding custom verbs like `Publish`, `Archive`, or `Resend` to an existing handler package. Follow Go's package naming convention: keep names all-lowercase with no underscores or mixed case, and prefer a shorter domain noun when it is unambiguous across the app (for example, `internal/handlers/exports` when there is only one kind of export):
 
 - Publishing a post → `handlers/publishedposts/publishedposts.go` (`Store`, `Destroy`)
 - Archiving a project → `handlers/projectarchives/projectarchives.go` (`Store`, `Destroy`)
 - Resending an invitation → `handlers/invitationresends/invitationresends.go` (`Store`)
 - Exporting an invoice → `handlers/invoiceexports/invoiceexports.go` (`Store`, `Show`)
 
-Keeping these packages flat under `handlers/` avoids import collisions and aliasing in `routes/web.go`, and keeps every handler package small, predictable, and easy to navigate.
+Keeping these packages flat under `internal/handlers/` avoids import collisions and aliasing in `routes/web.go`, and keeps every handler package small, predictable, and easy to navigate.
 
 ### Keep Handlers Thin
 
@@ -98,7 +98,7 @@ A handler should read like a short summary of the HTTP exchange:
 3. Perform the action—a model operation, a focused domain function/service via `services.From(r)`, or dispatching a job/event/mail.
 4. Return the response—`inertia.Render(...)`, `web.Redirect(...)`, or `web.JSON(...)`, using `web.Fail(err)` or `web.Abort(status)` on failure.
 
-Push reusable multi-step domain operations into plain functions in `actions/` (grouped by domain file, e.g., `actions/posts.go`, `actions/billing.go`), and push external API calls or slow side effects into jobs (`jobs/`) or services (`services/`) rather than growing handler bodies.
+Push reusable multi-step domain operations into plain functions in `internal/actions/` (grouped by domain file, e.g., `internal/actions/posts.go`, `internal/actions/billing.go`), and push external API calls or slow side effects into jobs (`internal/jobs/`) or services (`internal/services/`) rather than growing handler bodies.
 
 ```go
 package posts
@@ -110,7 +110,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/models"
+	"laravel-go/internal/models"
 )
 
 type NewPost struct {
@@ -146,10 +146,10 @@ func Show(r *web.Request) *web.Response {
 
 ### Action Functions
 
-When a multi-step domain operation is reused across handlers, jobs, or commands—or would make a handler noisy—extract a plain function in `package actions`, grouping related operations by domain file (`actions/posts.go`, `actions/billing.go`). Keeping them in one flat `actions` package avoids package-name collisions with `handlers/<resource>` and local variables like `posts`. Take `context.Context` first and write a direct function rather than wrapping it in an empty struct:
+When a multi-step domain operation is reused across handlers, jobs, or commands—or would make a handler noisy—extract a plain function in `package actions`, grouping related operations by domain file (`internal/actions/posts.go`, `internal/actions/billing.go`). Keeping them in one flat `actions` package avoids package-name collisions with `handlers/<resource>` and local variables like `posts`. Take `context.Context` first and write a direct function rather than wrapping it in an empty struct:
 
 ```go
-// actions/posts.go
+// internal/actions/posts.go
 package actions
 
 import (
@@ -159,8 +159,8 @@ import (
 	"go.laravel.com/event"
 	"go.laravel.com/model"
 
-	"app/events"
-	"app/models"
+	"laravel-go/internal/events"
+	"laravel-go/internal/models"
 )
 
 func PublishPost(ctx context.Context, post *models.Post) error {
@@ -194,7 +194,7 @@ func Store(r *web.Request) *web.Response {
 
 ## 4. Organizing Scheduled Work & Background Jobs
 
-Keep scheduled task callbacks thin: point the scheduler in `commands/` at a job or a plain function/service method so the underlying logic can be invoked and tested directly without going through the scheduler.
+Keep scheduled task callbacks thin: point the scheduler in `internal/commands/` at a job or a plain function/service method so the underlying logic can be invoked and tested directly without going through the scheduler.
 
 ## 5. Queries, Security & Framework Idioms
 
@@ -204,4 +204,4 @@ Keep scheduled task callbacks thin: point the scheduler in `commands/` at a job 
 - Handlers return `*web.Response` and fail with `web.Fail(err)` or `web.Abort(status)`. Code below handlers returns errors wrapped with `fmt.Errorf("...: %w", err)`.
 - Always read the current time via `date.Now(ctx)` (not `time.Now()`) so tests can control time with `client.Travel(...)`.
 - Add `json` tags on decoded structs (`encoding/json/v2` uses exact field matching).
-- Wire routes, middleware, database drivers, migrations, seeders, commands, schedule, listeners, jobs, and services explicitly in `bootstrap/app.go` and `services/services.go`.
+- Wire routes, middleware, database drivers, migrations, seeders, commands, schedule, listeners, jobs, and services explicitly in `bootstrap/app.go` and `internal/services/services.go`.
