@@ -1,7 +1,12 @@
 package i18n
 
 import (
+	"embed"
+	"encoding/json"
 	"fmt"
+	"io/fs"
+	"maps"
+	"path"
 	"slices"
 	"strings"
 
@@ -10,47 +15,42 @@ import (
 
 const DefaultLocale = "en"
 
-var SupportedLocales = []string{"en", "id"}
+//go:embed lang/*.json
+var langFiles embed.FS
 
-var translations = map[string]map[string]string{
-	"en": {
-		"locale.updated":           "Language updated.",
-		"auth.failed":              "These credentials do not match our records.",
-		"auth.throttle":            "Too many login attempts. Please try again in %d seconds.",
-		"auth.password_updated":    "Your password has been updated.",
-		"auth.reset_sent":          "If an account exists for that email, we have sent a reset code.",
-		"auth.reset_invalid":       "The verification code is invalid or has expired.",
-		"auth.unverified":          "Please verify your email address before continuing.",
-		"mail.reset_code_subject":  "Your Password Reset Code",
-		"mail.reset_code_greeting": "Hello %s,",
-		"mail.reset_code_intro":    "Use the following 6-digit verification code to reset your password:",
-		"mail.reset_code_expiry":   "This code will expire in 15 minutes.",
-		"mail.reset_code_ignore":   "If you did not request a password reset, you can safely ignore this email.",
-		"posts.created":            "Post created.",
-		"posts.updated":            "Post updated.",
-		"posts.deleted":            "Post deleted.",
-		"users.updated":            "User role updated.",
-		"users.cannot_demote_self": "You cannot demote your own role.",
-	},
-	"id": {
-		"locale.updated":           "Bahasa berhasil diperbarui.",
-		"auth.failed":              "Email atau kata sandi tidak cocok dengan data kami.",
-		"auth.throttle":            "Terlalu banyak percobaan masuk. Silakan coba lagi dalam %d detik.",
-		"auth.password_updated":    "Kata sandi Anda telah diperbarui.",
-		"auth.reset_sent":          "Jika akun dengan email tersebut terdaftar, kami telah mengirimkan kode reset.",
-		"auth.reset_invalid":       "Kode verifikasi tidak valid atau telah kedaluwarsa.",
-		"auth.unverified":          "Silakan verifikasi alamat email Anda sebelum melanjutkan.",
-		"mail.reset_code_subject":  "Kode Reset Kata Sandi Anda",
-		"mail.reset_code_greeting": "Halo %s,",
-		"mail.reset_code_intro":    "Gunakan kode verifikasi 6 digit berikut untuk mereset kata sandi Anda:",
-		"mail.reset_code_expiry":   "Kode ini berlaku selama 15 menit.",
-		"mail.reset_code_ignore":   "Jika Anda tidak meminta reset kata sandi, abaikan email ini.",
-		"posts.created":            "Artikel berhasil dibuat.",
-		"posts.updated":            "Artikel berhasil diperbarui.",
-		"posts.deleted":            "Artikel berhasil dihapus.",
-		"users.updated":            "Peran pengguna berhasil diperbarui.",
-		"users.cannot_demote_self": "Anda tidak dapat menurunkan peran Anda sendiri.",
-	},
+var (
+	translations     = loadTranslations()
+	SupportedLocales = supportedLocales()
+)
+
+func loadTranslations() map[string]map[string]string {
+	files, err := fs.Glob(langFiles, "lang/*.json")
+	if err != nil {
+		panic(err)
+	}
+
+	loaded := make(map[string]map[string]string, len(files))
+	for _, file := range files {
+		data, err := langFiles.ReadFile(file)
+		if err != nil {
+			panic(err)
+		}
+
+		messages := map[string]string{}
+		if err := json.Unmarshal(data, &messages); err != nil {
+			panic(fmt.Sprintf("i18n: invalid %s: %v", file, err))
+		}
+		loaded[strings.TrimSuffix(path.Base(file), ".json")] = messages
+	}
+
+	if _, ok := loaded[DefaultLocale]; !ok {
+		panic("i18n: missing lang/" + DefaultLocale + ".json")
+	}
+	return loaded
+}
+
+func supportedLocales() []string {
+	return slices.Sorted(maps.Keys(translations))
 }
 
 func Normalize(loc string) string {

@@ -1,0 +1,19 @@
+{
+    "locale.updated": "Bahasa berhasil diperbarui.",
+    "auth.failed": "Email atau kata sandi tidak cocok dengan data kami.",
+    "auth.throttle": "Terlalu banyak percobaan masuk. Silakan coba lagi dalam %d detik.",
+    "auth.password_updated": "Kata sandi Anda telah diperbarui.",
+    "auth.reset_sent": "Jika akun dengan email tersebut terdaftar, kami telah mengirimkan kode reset.",
+    "auth.reset_invalid": "Kode verifikasi tidak valid atau telah kedaluwarsa.",
+    "auth.unverified": "Silakan verifikasi alamat email Anda sebelum melanjutkan.",
+    "mail.reset_code_subject": "Kode Reset Kata Sandi Anda",
+    "mail.reset_code_greeting": "Halo %s,",
+    "mail.reset_code_intro": "Gunakan kode verifikasi 6 digit berikut untuk mereset kata sandi Anda:",
+    "mail.reset_code_expiry": "Kode ini berlaku selama 15 menit.",
+    "mail.reset_code_ignore": "Jika Anda tidak meminta reset kata sandi, abaikan email ini.",
+    "posts.created": "Artikel berhasil dibuat.",
+    "posts.updated": "Artikel berhasil diperbarui.",
+    "posts.deleted": "Artikel berhasil dihapus.",
+    "users.updated": "Peran pengguna berhasil diperbarui.",
+    "users.cannot_demote_self": "Anda tidak dapat menurunkan peran Anda sendiri."
+}
