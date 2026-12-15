@@ -37,7 +37,7 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 - **Internationalization:** English and Indonesian, switchable from the UI. The choice is stored in the session, and both server and client have translations (`i18n/`, `resources/js/locales/`).
 - **Dark mode:** light, dark, or system theme, remembered in the browser and applied before first paint to avoid a flash.
 - **Frontend:** Inertia v3 with React 19, TypeScript, Tailwind CSS v4, and [shadcn/ui](https://ui.shadcn.com/) components, built with Vite Plus.
-- **Backend:** PostgreSQL migrations, seeders, and factories; Redis; a database-backed queue, cache, and sessions; and a JSON endpoint at `/api/version`.
+- **Backend:** PostgreSQL migrations, seeders, and factories; a Redis-backed queue; database-backed cache and sessions; and a JSON endpoint at `/api/version`.
 - **Tests:** feature tests for auth, password reset, RBAC, the dashboard, locale switching, SEO, and the welcome page.
 
 ## Getting Started
@@ -123,7 +123,7 @@ bun run dev:vite     # Vite dev server for the frontend
 | 2170 | Go application server  | The app itself. **Open this one in your browser.** (`SERVER_PORT` in `.env`) |
 | 2173 | Vite dev server        | Serves frontend assets and hot module reloading. Pages load scripts and styles from it, so it is not meant to be opened directly. (`server.port` in `vite.config.ts`) |
 | 2432 | PostgreSQL (Docker)    | Database                                                                   |
-| 2379 | Redis (Docker)         | Cache and queue backend                                                    |
+| 2379 | Redis (Docker)         | Queue backend (`REDIS_URL`)                                                |
 
 ### Common commands
 
@@ -159,9 +159,10 @@ The compose file defines four services:
 | Service     | Purpose                                                              |
 | ----------- | -------------------------------------------------------------------- |
 | `app`       | Runs `migrate --force`, then serves the app on port 8000. Has a health check on `/up`. |
-| `queue`     | Runs `queue:work`.                                                   |
+| `queue`     | Runs `queue:work` against Redis.                                     |
 | `scheduler` | Runs `schedule:work`.                                                |
 | `postgres`  | PostgreSQL 17 with a persistent volume. Only reachable by the other services. |
+| `redis`     | Redis 7 with persistence (AOF) and `noeviction`, so queued jobs are never dropped. Only reachable by the other services. |
 
 Only `app` joins the external `dokploy-network`, so Traefik can route to it. Uploads and logs persist in the `app_storage` volume.
 
@@ -170,7 +171,7 @@ Only `app` joins the external `dokploy-network`, so Traefik can route to it. Upl
 
    | Variable            | Required | Description                                                      |
    | ------------------- | -------- | ---------------------------------------------------------------- |
-   | `APP_KEY`           | yes      | Generate with `laravel key:generate --show`                      |
+   | `APP_KEY`           | yes      | Must be the full output of `laravel key:generate --show` (`base64:` followed by 44 characters). Without the CLI: `docker run --rm <image> ./app key:generate --show`. A key of any other length makes the app crash on start. |
    | `APP_URL`           | yes      | Public URL, e.g. `https://example.com`. Requests for other hosts are rejected with 400. |
    | `DB_PASSWORD`       | yes      | PostgreSQL password                                              |
    | `DB_USER`, `DB_NAME`| no       | Default `laravel`                                                |

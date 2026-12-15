@@ -1,6 +1,7 @@
 # Dokploy deployment: Compose type, built from this repository's Dockerfile.
 # Set these in the service's Environment tab:
-#   APP_KEY (required)   generate with: laravel key:generate --show
+#   APP_KEY (required)   paste the full output of: laravel key:generate --show
+#                        (starts with "base64:", 51 characters in total)
 #   APP_URL (required)   e.g. https://example.com
 #   DB_PASSWORD (required)
 # Then add a domain in the Domains tab pointing to service "app" on port 8000.
@@ -22,7 +23,8 @@ x-app: &app
     DATABASE_URL: postgres://${DB_USER:-laravel}:${DB_PASSWORD:?DB_PASSWORD is required}@postgres:5432/${DB_NAME:-laravel}
     SESSION_DRIVER: database
     CACHE_STORE: database
-    QUEUE_CONNECTION: database
+    QUEUE_CONNECTION: redis
+    REDIS_URL: redis://redis:6379
     MAIL_MAILER: ${MAIL_MAILER:-log}
     MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
     MAIL_FROM_NAME: ${APP_NAME:-Laravel Go}
@@ -38,6 +40,8 @@ services:
     command: sh -c "./app migrate --force && exec ./app"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - backend
@@ -75,6 +79,25 @@ services:
         limits:
           memory: 256M
 
+  redis:
+    image: redis:7-alpine
+    container_name: laravel-go-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
   postgres:
     image: postgres:17-alpine
     container_name: laravel-go-postgres
@@ -100,6 +123,7 @@ services:
 volumes:
   app_storage:
   postgres_data:
+  redis_data:
 
 networks:
   backend:
