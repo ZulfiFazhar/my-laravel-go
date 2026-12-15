@@ -3,6 +3,7 @@ import { ExternalLink, FileText, LayoutDashboard, LogOut, Menu, User, Users } fr
 import * as React from 'react';
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -147,6 +148,7 @@ export function DashboardLayout({ title, children }: DashboardLayoutProps) {
 
                 <div className="flex items-center justify-between gap-2">
                     <LanguageSwitcher />
+                    <ThemeSwitcher />
                     <Button
                         variant="ghost"
                         size="sm"
@@ -197,6 +199,7 @@ export function DashboardLayout({ title, children }: DashboardLayoutProps) {
 
                     <div className="flex items-center gap-2 md:hidden">
                         <LanguageSwitcher />
+                        <ThemeSwitcher />
                     </div>
                 </header>
 

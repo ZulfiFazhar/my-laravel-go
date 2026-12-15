@@ -3,6 +3,7 @@ import { LayoutDashboard, LogOut, Menu, User, X } from 'lucide-react';
 import * as React from 'react';
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/hooks/use-translations';
@@ -45,6 +46,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
 
                     <div className="hidden items-center gap-2 md:flex">
                         <LanguageSwitcher />
+                        <ThemeSwitcher />
                         {user ? (
                             <>
                                 {canAccessDashboard && (
@@ -80,6 +82,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
 
                     <div className="flex items-center gap-2 md:hidden">
                         <LanguageSwitcher />
+                        <ThemeSwitcher />
                         <Button
                             variant="ghost"
                             size="icon"
